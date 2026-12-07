@@ -1,68 +1,157 @@
-import Image from "next/image";
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
+import { Play, LogIn, LayoutDashboard, Globe, Users, Clock } from "lucide-react";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const session = await getCurrentUser();
+
+  // Busca apenas quizzes marcados como públicos para visitantes e logados
+  const publicQuizzes = await prisma.quiz.findMany({
+    where: { isPublic: true },
+    orderBy: { createdAt: "desc" },
+    include: {
+      author: { select: { name: true } },
+      _count: { select: { questions: true } },
+    },
+  });
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen bg-slate-950 text-slate-100">
+      {/* Cabeçalho */}
+      <header className="border-b border-slate-800 bg-slate-900/60 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+          <Link href="/" className="text-xl font-extrabold tracking-tight text-indigo-400">
+            QuizLive<span className="text-white">.io</span>
+          </Link>
+
+          <nav className="flex items-center gap-4">
+            {session ? (
+              <Link
+                href="/dashboard"
+                className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                Meu Painel ({session.user.name})
+              </Link>
+            ) : (
+              <Link
+                href="/login"
+                className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+              >
+                <LogIn className="h-4 w-4" />
+                Entrar / Criar Conta
+              </Link>
+            )}
+          </nav>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-6 py-12">
+        {/* Hero + Entrada rápida via PIN */}
+        <section className="mb-14 rounded-2xl border border-slate-800 bg-gradient-to-br from-indigo-950/60 via-slate-900 to-slate-900 p-8 md:p-12">
+          <div className="grid gap-8 md:grid-cols-2 md:items-center">
+            <div>
+              <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                Quizzes simultâneos em tempo real com pódio ao vivo.
+              </h1>
+              <p className="mt-4 text-slate-300">
+                Entre em uma partida escaneando o QR Code da tela principal ou jogue qualquer quiz público abaixo sem precisar de cadastro.
+              </p>
+            </div>
+
+            {/* Formulário de entrada na sala por PIN */}
+            <form
+              action="/jogar"
+              method="GET"
+              className="rounded-xl border border-slate-700/80 bg-slate-950/80 p-6 shadow-xl"
+            >
+              <label htmlFor="pin" className="block text-sm font-medium text-slate-300">
+                Tem um código de sala (PIN)?
+              </label>
+              <div className="mt-2 flex gap-3">
+                <input
+                  id="pin"
+                  name="pin"
+                  type="text"
+                  required
+                  maxLength={6}
+                  placeholder="Ex: 482910"
+                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-center text-lg font-bold tracking-widest text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="shrink-0 rounded-lg bg-emerald-600 px-6 py-3 font-bold text-white transition hover:bg-emerald-500"
+                >
+                  Entrar
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        {/* Catálogo de Quizzes Públicos */}
+        <section>
+          <div className="mb-6 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Globe className="h-5 w-5 text-emerald-400" />
+              <h2 className="text-2xl font-bold">Quizzes Públicos</h2>
+            </div>
+            <span className="text-sm text-slate-400">
+              {publicQuizzes.length} disponíveis para jogar agora
+            </span>
+          </div>
+
+          {publicQuizzes.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-800 p-12 text-center text-slate-400">
+              Nenhum quiz público cadastrado ainda. Faça login para criar o primeiro!
+            </div>
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {publicQuizzes.map((quiz) => (
+                <div
+                  key={quiz.id}
+                  className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900 p-6 transition hover:border-indigo-500/60"
+                >
+                  <div>
+                    <div className="mb-3 flex items-center justify-between">
+                      <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-400">
+                        Público
+                      </span>
+                      <span className="flex items-center gap-1 text-xs text-slate-400">
+                        <Clock className="h-3.5 w-3.5" />
+                        {quiz._count.questions} perguntas
+                      </span>
+                    </div>
+
+                    <h3 className="text-lg font-bold text-white">{quiz.title}</h3>
+                    <p className="mt-2 line-clamp-2 text-sm text-slate-400">
+                      {quiz.description || "Sem descrição."}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 border-t border-slate-800 pt-4">
+                    <div className="mb-4 flex items-center gap-1.5 text-xs text-slate-400">
+                      <Users className="h-3.5 w-3.5" />
+                      Criado por {quiz.author.name}
+                    </div>
+
+                    {/* Botão que iniciará uma sala ao vivo para este quiz */}
+                    <Link
+                      href={`/sala/nova?quizId=${quiz.id}`}
+                      className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                    >
+                      <Play className="h-4 w-4" />
+                      Iniciar Sala com QR Code
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </main>
     </div>
   );
