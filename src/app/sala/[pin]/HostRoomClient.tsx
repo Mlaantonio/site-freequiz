@@ -1,9 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { pusherClient } from "@/lib/pusher-client";
-import { Users, Play, Trophy, Clock, CheckCircle2, ArrowRight } from "lucide-react";
+import {
+  Users,
+  Play,
+  Trophy,
+  Clock,
+  CheckCircle2,
+  ArrowRight,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import {
+  preloadSounds,
+  playSound,
+  unlockSounds,
+  isMuted,
+  setMuted,
+  subscribeMute,
+} from "@/lib/sound";
 import Link from "next/link";
 
 type Player = { id: string; nickname: string; score: number };
@@ -45,6 +62,21 @@ export function HostRoomClient({
   const [leaderboard, setLeaderboard] = useState<Player[]>(initialPlayers);
   const [joinUrl, setJoinUrl] = useState("");
   const [loadingAction, setLoadingAction] = useState(false);
+  const soundOn = !useSyncExternalStore(subscribeMute, isMuted, () => false);
+
+  // Pré-carrega os sons do jogo
+  useEffect(() => {
+    preloadSounds();
+  }, []);
+
+  function toggleSound() {
+    const next = !soundOn;
+    setMuted(!next);
+    if (next) {
+      unlockSounds(); // o clique libera o autoplay do navegador
+      playSound("join", 0.5);
+    }
+  }
 
   // Monta a URL completa para o QR Code usando o host atual (localhost ou domínio Vercel)
   useEffect(() => {
@@ -56,6 +88,7 @@ export function HostRoomClient({
     const channel = pusherClient.subscribe(`room-${pin}`);
 
     channel.bind("player-joined", (data: { player: Player }) => {
+      playSound("join", 0.5);
       setPlayers((prev) => {
         if (prev.some((p) => p.id === data.player.id)) return prev;
         return [...prev, data.player];
@@ -78,11 +111,13 @@ export function HostRoomClient({
     });
 
     channel.bind("round-leaderboard", (data: { leaderboard: Player[] }) => {
+      playSound("podium", 0.8);
       setStatus("LEADERBOARD");
       setLeaderboard(data.leaderboard);
     });
 
     channel.bind("game-finished", (data: { podium: Player[] }) => {
+      playSound("podium", 1.0);
       setStatus("FINISHED");
       setLeaderboard(data.podium);
     });
@@ -91,6 +126,13 @@ export function HostRoomClient({
       pusherClient.unsubscribe(`room-${pin}`);
     };
   }, [pin]);
+
+  // Tic-tac nos últimos 5 segundos
+  useEffect(() => {
+    if (status === "IN_PROGRESS" && timeLeft > 0 && timeLeft <= 5) {
+      playSound("tick", 0.4);
+    }
+  }, [status, timeLeft]);
 
   // Cronômetro regressivo durante a pergunta ativa
   useEffect(() => {
@@ -111,6 +153,7 @@ export function HostRoomClient({
   }, [status, timeLeft]);
 
   async function handleNextQuestion() {
+    unlockSounds();
     setLoadingAction(true);
     await fetch(`/api/rooms/${pin}/state`, {
       method: "POST",
@@ -142,6 +185,14 @@ export function HostRoomClient({
         </div>
 
         <div className="flex items-center gap-4">
+          <button
+            onClick={toggleSound}
+            title={soundOn ? "Silenciar sons" : "Ativar sons"}
+            aria-label={soundOn ? "Silenciar sons" : "Ativar sons"}
+            className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-slate-300 transition hover:bg-slate-800 hover:text-white"
+          >
+            {soundOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+          </button>
           <div className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-right">
             <span className="block text-[10px] uppercase text-slate-400">PIN da Sala</span>
             <span className="font-mono text-2xl font-black tracking-widest text-emerald-400">

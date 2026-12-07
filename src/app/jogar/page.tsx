@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { pusherClient } from "@/lib/pusher-client";
 import { CheckCircle2, XCircle, Trophy } from "lucide-react";
+import { preloadSounds, playSound, unlockSounds } from "@/lib/sound";
 
 type Question = {
   id: string;
@@ -38,6 +39,11 @@ function JogadorContent() {
     pointsEarned: number;
   } | null>(null);
   const [myRank, setMyRank] = useState<{ position: number; score: number } | null>(null);
+
+  // Pré-carrega os sons do jogo
+  useEffect(() => {
+    preloadSounds();
+  }, []);
 
   // Escuta os eventos da sala assim que o jogador entra
   useEffect(() => {
@@ -80,6 +86,7 @@ function JogadorContent() {
 
   async function handleJoin(e: React.FormEvent) {
     e.preventDefault();
+    unlockSounds(); // o toque em "Entrar" libera o áudio no celular
     setError("");
     setJoining(true);
 
@@ -123,6 +130,7 @@ function JogadorContent() {
 
     const data = await res.json();
     if (res.ok) {
+      playSound(data.isCorrect ? "correct" : "wrong", 0.8);
       setAnswerResult({
         isCorrect: data.isCorrect,
         pointsEarned: data.pointsEarned,
