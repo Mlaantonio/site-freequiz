@@ -24,7 +24,7 @@ export default async function HomePage() {
       <header className="border-b border-slate-800 bg-slate-900/60 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link href="/" className="text-xl font-extrabold tracking-tight text-indigo-400">
-            Quiz do Mario<span className="text-white">.io</span>
+            Quiz do Mario<span className="text-white"></span>
           </Link>
 
           <nav className="flex items-center gap-4">

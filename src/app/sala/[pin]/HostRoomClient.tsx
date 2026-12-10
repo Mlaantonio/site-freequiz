@@ -72,6 +72,17 @@ export function HostRoomClient({
   );
   const soundOn = !useSyncExternalStore(subscribeMute, isMuted, () => false);
 
+  // Tela de TV: a fonte-base acompanha o tamanho da janela, então todo o layout
+  // (que usa rem) cresce ou encolhe na mesma proporção e cabe sem rolagem.
+  useEffect(() => {
+    const html = document.documentElement;
+    const previous = html.style.fontSize;
+    html.style.fontSize = "clamp(8px, min(1.6vh, 0.95vw), 32px)";
+    return () => {
+      html.style.fontSize = previous;
+    };
+  }, []);
+
   // Pré-carrega os sons do jogo e para todos ao sair da sala
   useEffect(() => {
     preloadSounds();
@@ -237,17 +248,17 @@ export function HostRoomClient({
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 p-6 text-slate-100">
+    <div className="flex h-screen flex-col overflow-hidden bg-slate-950 p-6 text-slate-100">
       {/* Barra superior */}
-      <header className="mx-auto mb-8 flex max-w-6xl items-center justify-between border-b border-slate-800 pb-4">
-        <div>
+      <header className="mx-auto mb-6 flex w-full max-w-[110rem] shrink-0 items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div className="min-w-0">
           <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
             Sala ao Vivo
           </span>
-          <h1 className="text-2xl font-bold">{quizTitle}</h1>
+          <h1 className="truncate text-2xl font-bold">{quizTitle}</h1>
         </div>
 
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-4">
           <button
             onClick={toggleSound}
             title={soundOn ? "Silenciar sons" : "Ativar sons"}
@@ -265,27 +276,29 @@ export function HostRoomClient({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl">
+      <main className="mx-auto flex min-h-0 w-full max-w-[110rem] flex-1 flex-col">
         {/* FASE 1: LOBBY COM QR CODE */}
         {status === "WAITING" && (
-          <div className="grid gap-8 md:grid-cols-2">
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
-              <p className="mb-4 text-sm font-medium text-slate-300">
+          <div className="grid min-h-0 flex-1 grid-cols-2 gap-6">
+            <div className="flex min-h-0 flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
+              <p className="mb-4 shrink-0 text-lg font-medium text-slate-300">
                 Aponte a câmera do celular para entrar na partida:
               </p>
 
-              <div className="rounded-2xl bg-white p-5 shadow-xl">
-                {joinUrl && <QRCodeSVG value={joinUrl} size={230} />}
+              <div className="aspect-square min-h-0 max-w-full flex-1 rounded-2xl bg-white p-[3%] shadow-xl">
+                {joinUrl && (
+                  <QRCodeSVG value={joinUrl} size={512} className="h-full w-full" />
+                )}
               </div>
 
-              <p className="mt-4 break-all font-mono text-xs text-slate-400">{joinUrl}</p>
+              <p className="mt-4 shrink-0 break-all font-mono text-sm text-slate-400">{joinUrl}</p>
             </div>
 
-            <div className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-8">
-              <div>
-                <div className="mb-6 flex items-center justify-between">
-                  <h2 className="flex items-center gap-2 text-xl font-bold">
-                    <Users className="h-5 w-5 text-indigo-400" />
+            <div className="flex min-h-0 flex-col rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div className="flex min-h-0 flex-1 flex-col">
+                <div className="mb-6 flex shrink-0 items-center justify-between">
+                  <h2 className="flex items-center gap-2 text-2xl font-bold">
+                    <Users className="h-6 w-6 text-indigo-400" />
                     Jogadores Conectados
                   </h2>
                   <span className="rounded-full bg-indigo-500/20 px-3 py-1 text-sm font-bold text-indigo-300">
@@ -298,13 +311,13 @@ export function HostRoomClient({
                     Aguardando participantes escanearem o QR Code...
                   </p>
                 ) : (
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex min-h-0 flex-1 flex-wrap content-start gap-3 overflow-y-auto">
                     {players.map((p) => (
                       <span
                         key={p.id}
-                        className="flex items-center gap-2 rounded-full border border-slate-700 bg-slate-800 py-1 pl-1 pr-4 font-semibold text-white"
+                        className="flex items-center gap-2 rounded-full border border-slate-700 bg-slate-800 py-1 pl-1 pr-4 text-lg font-semibold text-white"
                       >
-                        <Avatar id={p.avatar} size={40} />
+                        <Avatar id={p.avatar} size="2.75rem" sizes="64px" />
                         {p.nickname}
                       </span>
                     ))}
@@ -315,7 +328,7 @@ export function HostRoomClient({
               <button
                 onClick={handleNextQuestion}
                 disabled={players.length === 0 || loadingAction}
-                className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-4 text-lg font-extrabold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+                className="mt-6 flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 py-4 text-lg font-extrabold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Play className="h-5 w-5" />
                 Iniciar 1ª Pergunta ({questions.length} rodadas)
@@ -326,36 +339,36 @@ export function HostRoomClient({
 
         {/* FASE 2: PERGUNTA ATIVA */}
         {status === "IN_PROGRESS" && currentQuestion && (
-          <div className="space-y-8">
-            <div className="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900 p-6">
-              <span className="text-sm font-semibold text-slate-400">
+          <div className="flex min-h-0 flex-1 flex-col gap-5">
+            <div className="flex shrink-0 items-center justify-between rounded-2xl border border-slate-800 bg-slate-900 px-6 py-4">
+              <span className="text-lg font-semibold text-slate-400">
                 Pergunta {questionNumber} de {questions.length}
               </span>
 
               <div className="flex items-center gap-3">
-                <Clock className="h-6 w-6 text-amber-400" />
-                <span className="font-mono text-3xl font-black text-amber-400">
+                <Clock className="h-8 w-8 text-amber-400" />
+                <span className="font-mono text-4xl font-black text-amber-400">
                   {timeLeft}s
                 </span>
               </div>
 
-              <div className="flex items-center gap-2 text-sm font-semibold text-emerald-400">
-                <CheckCircle2 className="h-5 w-5" />
+              <div className="flex items-center gap-2 text-lg font-semibold text-emerald-400">
+                <CheckCircle2 className="h-6 w-6" />
                 {answersCount} / {players.length} responderam
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-10 text-center">
-              <h2 className="break-words text-4xl font-extrabold leading-tight md:text-5xl lg:text-6xl">
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 px-10 py-6 text-center">
+              <h2 className="break-words text-6xl font-extrabold leading-tight">
                 {currentQuestion.text}
               </h2>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid shrink-0 grid-cols-2 gap-4">
               {currentQuestion.options.map((opt, idx) => (
                 <div
                   key={opt.id}
-                  className={`rounded-xl border-2 p-6 text-xl font-bold shadow-lg ${
+                  className={`rounded-xl border-2 px-6 py-5 text-3xl font-bold shadow-lg ${
                     OPTION_COLORS[idx % OPTION_COLORS.length]
                   }`}
                 >
@@ -364,7 +377,7 @@ export function HostRoomClient({
               ))}
             </div>
 
-            <div className="flex justify-end">
+            <div className="flex shrink-0 justify-end">
               <button
                 onClick={handleShowLeaderboard}
                 disabled={loadingAction}
@@ -390,14 +403,14 @@ export function HostRoomClient({
             const revealedRows = Math.min(revealStep, L);
             return (
               <div
-                className={`mx-auto max-w-3xl rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center transition-opacity duration-700 ${
+                className={`mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center transition-opacity duration-700 ${
                   revealStep === L + 1 ? "opacity-0" : "opacity-100"
                 }`}
               >
-                <Trophy className="mx-auto mb-3 h-12 w-12 text-amber-400" />
-                <h2 className="text-3xl font-extrabold">Classificação Final</h2>
+                <Trophy className="mx-auto mb-2 h-12 w-12 shrink-0 text-amber-400" />
+                <h2 className="shrink-0 text-4xl font-extrabold">Classificação Final</h2>
 
-                <div className="mt-6 max-h-[60vh] divide-y divide-slate-800 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/60 text-left">
+                <div className="mt-6 min-h-0 flex-1 divide-y divide-slate-800 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/60 text-left">
                   {rest.map((p, i) => (
                     <RankRow
                       key={p.id}
@@ -416,17 +429,17 @@ export function HostRoomClient({
           // Parte 2: colunas 3º → 2º → 1º e, por fim, a lista embaixo
           const listBelow = show(L + 5);
           return (
-            <div className="mx-auto max-w-3xl rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
-              <Trophy className="mx-auto mb-3 h-12 w-12 text-amber-400" />
-              <h2 className="text-3xl font-extrabold">
+            <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
+              <Trophy className="mx-auto mb-2 h-10 w-10 shrink-0 text-amber-400" />
+              <h2 className="shrink-0 text-4xl font-extrabold">
                 {isFinal ? "PÓDIO FINAL" : `Classificação da Rodada ${questionNumber}`}
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 shrink-0 text-sm text-slate-400">
                 .
               </p>
 
               {/* Top 3 Visual */}
-              <div className="mt-8 grid grid-cols-3 items-end gap-4">
+              <div className="mt-4 grid shrink-0 grid-cols-3 items-end gap-4">
                 <PodiumColumn player={leaderboard[1]} place={2} visible={show(L + 3)} />
                 <PodiumColumn player={leaderboard[0]} place={1} visible={show(L + 4)} />
                 <PodiumColumn player={leaderboard[2]} place={3} visible={show(L + 2)} />
@@ -435,7 +448,7 @@ export function HostRoomClient({
               {/* Demais colocados */}
               {L > 0 && (
                 <div
-                  className={`mt-6 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/60 text-left transition-all duration-700 ${
+                  className={`mt-4 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-x-6 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/60 text-left transition-all duration-700 ${
                     listBelow ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
                   }`}
                 >
@@ -446,7 +459,7 @@ export function HostRoomClient({
               )}
 
               <div
-                className={`mt-8 transition-opacity duration-700 ${
+                className={`mt-4 shrink-0 transition-opacity duration-700 ${
                   listBelow ? "opacity-100" : "pointer-events-none opacity-0"
                 }`}
               >
@@ -481,28 +494,28 @@ export function HostRoomClient({
 
 const PODIUM_STYLES = {
   1: {
-    box: "border-2 border-amber-400/60 bg-amber-500/10 pt-12",
-    avatar: 120,
+    box: "border-2 border-amber-400/60 bg-amber-500/10 pt-10",
+    avatar: "9rem",
     ring: "border-amber-400",
     label: "text-3xl text-amber-400",
-    name: "text-lg font-extrabold",
-    score: "text-base font-bold text-amber-300",
+    name: "text-2xl font-extrabold",
+    score: "text-lg font-bold text-amber-300",
   },
   2: {
     box: "border border-slate-700 bg-slate-800/80 pt-8",
-    avatar: 88,
+    avatar: "6.5rem",
     ring: "border-slate-300",
     label: "text-2xl text-slate-300",
-    name: "font-bold",
-    score: "text-sm text-indigo-400",
+    name: "text-xl font-bold",
+    score: "text-base text-indigo-400",
   },
   3: {
     box: "border border-slate-700 bg-slate-800/50 pt-6",
-    avatar: 72,
+    avatar: "5.5rem",
     ring: "border-amber-600",
     label: "text-xl text-amber-600",
-    name: "font-bold",
-    score: "text-sm text-indigo-400",
+    name: "text-xl font-bold",
+    score: "text-base text-indigo-400",
   },
 } as const;
 
@@ -527,6 +540,7 @@ function PodiumColumn({
         <Avatar
           id={player.avatar}
           size={st.avatar}
+          sizes="256px"
           alt={player.nickname}
           className={`mx-auto mb-2 block border-4 ${st.ring}`}
         />
@@ -556,12 +570,12 @@ function RankRow({
     <div
       id={id}
       className={`flex items-center justify-between px-4 transition-all duration-500 ${
-        large ? "py-3 text-lg" : "py-3 text-sm"
+        large ? "py-3 text-2xl" : "border-b border-slate-800 py-2 text-lg"
       } ${visible ? "translate-x-0 opacity-100" : "-translate-x-6 opacity-0"}`}
     >
       <span className="flex items-center gap-3">
         <strong className="w-10 text-slate-400">{position}º</strong>
-        <Avatar id={player.avatar} size={large ? 44 : 32} />
+        <Avatar id={player.avatar} size={large ? "3.5rem" : "2.5rem"} sizes="96px" />
         {player.nickname}
       </span>
       <span className="font-mono font-bold text-indigo-400">{player.score} pts</span>

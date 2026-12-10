@@ -1,19 +1,24 @@
 import Image from "next/image";
 import { avatarSrc } from "@/lib/avatars";
 
-/** Exibe o avatar do jogador em um círculo do tamanho informado (px). */
+/**
+ * Exibe o avatar do jogador em um círculo.
+ * size: número (px) ou medida CSS (ex.: "7rem"). Com medida CSS, informe `sizes` para o next/image.
+ */
 export function Avatar({
   id,
   size,
   alt = "",
   className = "",
   priority = false,
+  sizes,
 }: {
   id: string | null | undefined;
-  size: number;
+  size: number | string;
   alt?: string;
   className?: string;
   priority?: boolean;
+  sizes?: string;
 }) {
   return (
     <span
@@ -24,7 +29,7 @@ export function Avatar({
         src={avatarSrc(id)}
         alt={alt}
         fill
-        sizes={`${size}px`}
+        sizes={sizes ?? (typeof size === "number" ? `${size}px` : "160px")}
         priority={priority}
         className="object-cover"
       />
