@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { pusherServer } from "@/lib/pusher";
+import { isAvatarId, DEFAULT_AVATAR } from "@/lib/avatars";
 
 export async function POST(
   request: Request,
@@ -9,7 +10,7 @@ export async function POST(
 ) {
   try {
     const { pin } = await params;
-    const { nickname } = await request.json();
+    const { nickname, avatar } = await request.json();
 
     if (!nickname || nickname.trim().length < 2) {
       return NextResponse.json(
@@ -49,6 +50,7 @@ export async function POST(
       data: {
         roomId: room.id,
         nickname: cleanNickname,
+        avatar: isAvatarId(avatar) ? avatar : DEFAULT_AVATAR,
         userId: auth?.user.id ?? null,
       },
     });
@@ -58,6 +60,7 @@ export async function POST(
       player: {
         id: player.id,
         nickname: player.nickname,
+        avatar: player.avatar,
         score: player.score,
       },
     });

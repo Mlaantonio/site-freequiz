@@ -133,6 +133,7 @@ model GameRoom {
 model RoomPlayer {
   id        String   @id @default(cuid())
   nickname  String   // Nome exibido no pódio
+  avatar    String   @default("a") // Arquivo em public/avatars/<avatar>.png
   score     Int      @default(0) // Pontuação acumulada na partida
   joinedAt  DateTime @default(now())
 

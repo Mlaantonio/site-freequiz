@@ -20,10 +20,14 @@ import {
   isMuted,
   setMuted,
   subscribeMute,
+  startLoop,
+  stopSound,
+  stopAllSounds,
 } from "@/lib/sound";
 import Link from "next/link";
+import { Avatar } from "@/components/Avatar";
 
-type Player = { id: string; nickname: string; score: number };
+type Player = { id: string; nickname: string; avatar: string; score: number };
 type Question = {
   id: string;
   text: string;
@@ -62,11 +66,16 @@ export function HostRoomClient({
   const [leaderboard, setLeaderboard] = useState<Player[]>(initialPlayers);
   const [joinUrl, setJoinUrl] = useState("");
   const [loadingAction, setLoadingAction] = useState(false);
+  // Etapa da animação do pódio final (ao recarregar a página já finalizada, pula direto ao fim)
+  const [revealStep, setRevealStep] = useState(
+    initialStatus === "FINISHED" ? Number.POSITIVE_INFINITY : 0
+  );
   const soundOn = !useSyncExternalStore(subscribeMute, isMuted, () => false);
 
-  // Pré-carrega os sons do jogo
+  // Pré-carrega os sons do jogo e para todos ao sair da sala
   useEffect(() => {
     preloadSounds();
+    return () => stopAllSounds();
   }, []);
 
   function toggleSound() {
@@ -117,9 +126,10 @@ export function HostRoomClient({
     });
 
     channel.bind("game-finished", (data: { podium: Player[] }) => {
-      playSound("podium", 1.0);
       setStatus("FINISHED");
       setLeaderboard(data.podium);
+      // Com 4+ jogadores começa pela lista; senão vai direto às colunas do pódio
+      setRevealStep(data.podium.length > 3 ? 0 : 2);
     });
 
     return () => {
@@ -127,12 +137,65 @@ export function HostRoomClient({
     };
   }, [pin]);
 
-  // Tic-tac nos últimos 5 segundos
+  // ── Animação do pódio final ──────────────────────────────────────────
+  // Etapas (L = jogadores do 4º lugar em diante):
+  //   0          → tela "Classificação Final" vazia
+  //   1..L       → revela a lista de baixo (último) para cima (4º)
+  //   L+1        → a lista some
+  //   L+2        → coluna do 3º lugar
+  //   L+3        → coluna do 2º lugar
+  //   L+4        → coluna do 1º lugar (som de vitória)
+  //   L+5        → pódio completo com a lista embaixo
+  const restCount = Math.max(0, leaderboard.length - 3);
+  const FINAL_STEP = restCount + 5;
+
   useEffect(() => {
-    if (status === "IN_PROGRESS" && timeLeft > 0 && timeLeft <= 5) {
-      playSound("tick", 0.4);
-    }
-  }, [status, timeLeft]);
+    if (status !== "FINISHED" || revealStep >= FINAL_STEP) return;
+
+    const L = restCount;
+    const rowDelay = Math.max(250, Math.min(700, 8000 / Math.max(1, L)));
+    let delay: number;
+    if (revealStep === 0) delay = 1000;
+    else if (revealStep < L) delay = rowDelay;
+    else if (revealStep === L) delay = 2000; // segura a lista completa
+    else if (revealStep === L + 1) delay = 700; // tempo do fade-out
+    else if (revealStep === L + 4) delay = 2500; // segura o 1º lugar antes da lista
+    else delay = 2200; // entre as colunas
+
+    const timer = setTimeout(() => {
+      const next = revealStep + 1;
+      if (next >= 1 && next <= L) {
+        playSound("select", 0.5);
+        // Mantém visível a linha recém-revelada em listas longas
+        document
+          .getElementById(`final-row-${L - next}`)
+          ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      } else if ((next === L + 2 && leaderboard[2]) || (next === L + 3 && leaderboard[1])) {
+        playSound("join", 0.7);
+      } else if (next === L + 4) {
+        playSound("win", 1.0); // Comemoração do campeão
+      }
+      setRevealStep(next);
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [status, revealStep, restCount, FINAL_STEP, leaderboard]);
+
+  // Música de fundo enquanto o tempo da pergunta corre
+  const questionRunning = status === "IN_PROGRESS" && timeLeft > 0;
+  useEffect(() => {
+    if (!questionRunning || !soundOn) return;
+    startLoop("fundoPergunta", 0.3);
+    return () => stopSound("fundoPergunta");
+  }, [questionRunning, soundOn, questionNumber]);
+
+  // Tic-tac: recomeça a cada segundo nos últimos 6 segundos e para quando o tempo acaba
+  const finalSeconds = questionRunning && timeLeft <= 6;
+  useEffect(() => {
+    if (!finalSeconds || !soundOn) return;
+    playSound("tick", 0.4);
+    return () => stopSound("tick");
+  }, [finalSeconds, soundOn, questionNumber, timeLeft]);
 
   // Cronômetro regressivo durante a pergunta ativa
   useEffect(() => {
@@ -239,8 +302,9 @@ export function HostRoomClient({
                     {players.map((p) => (
                       <span
                         key={p.id}
-                        className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 font-semibold text-white"
+                        className="flex items-center gap-2 rounded-full border border-slate-700 bg-slate-800 py-1 pl-1 pr-4 font-semibold text-white"
                       >
+                        <Avatar id={p.avatar} size={40} />
                         {p.nickname}
                       </span>
                     ))}
@@ -282,7 +346,7 @@ export function HostRoomClient({
             </div>
 
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-10 text-center">
-              <h2 className="text-3xl font-extrabold leading-snug">
+              <h2 className="break-words text-4xl font-extrabold leading-tight md:text-5xl lg:text-6xl">
                 {currentQuestion.text}
               </h2>
             </div>
@@ -314,91 +378,193 @@ export function HostRoomClient({
         )}
 
         {/* FASE 3 & 4: PÓDIO PARCIAL DA RODADA OU FINAL */}
-        {(status === "LEADERBOARD" || status === "FINISHED") && (
-          <div className="mx-auto max-w-3xl rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
-            <Trophy className="mx-auto mb-3 h-12 w-12 text-amber-400" />
-            <h2 className="text-3xl font-extrabold">
-              {status === "FINISHED" ? "Pódio Final da Partida!" : `Pódio após a Rodada ${questionNumber}`}
-            </h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Pontuação calculada por acerto + velocidade de resposta
-            </p>
+        {(status === "LEADERBOARD" || status === "FINISHED") && (() => {
+          const isFinal = status === "FINISHED";
+          const rest = leaderboard.slice(3);
+          const L = rest.length;
+          const listPhase = isFinal && revealStep <= L + 1;
+          const show = (step: number) => !isFinal || revealStep >= step;
 
-            {/* Top 3 Visual */}
-            <div className="mt-8 grid grid-cols-3 items-end gap-4">
-              {/* 2º Lugar */}
-              <div className="rounded-t-xl border border-slate-700 bg-slate-800/80 p-4 pt-8">
-                <span className="text-2xl font-black text-slate-300">2º</span>
-                <p className="mt-2 truncate font-bold text-white">
-                  {leaderboard[1]?.nickname || "—"}
-                </p>
-                <p className="font-mono text-sm text-indigo-400">
-                  {leaderboard[1] ? `${leaderboard[1].score} pts` : ""}
-                </p>
+          // Parte 1 do pódio final: lista revelada do último até o 4º lugar
+          if (listPhase) {
+            const revealedRows = Math.min(revealStep, L);
+            return (
+              <div
+                className={`mx-auto max-w-3xl rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center transition-opacity duration-700 ${
+                  revealStep === L + 1 ? "opacity-0" : "opacity-100"
+                }`}
+              >
+                <Trophy className="mx-auto mb-3 h-12 w-12 text-amber-400" />
+                <h2 className="text-3xl font-extrabold">Classificação Final</h2>
+
+                <div className="mt-6 max-h-[60vh] divide-y divide-slate-800 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/60 text-left">
+                  {rest.map((p, i) => (
+                    <RankRow
+                      key={p.id}
+                      id={`final-row-${i}`}
+                      player={p}
+                      position={i + 4}
+                      visible={i >= L - revealedRows}
+                      large
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          }
+
+          // Parte 2: colunas 3º → 2º → 1º e, por fim, a lista embaixo
+          const listBelow = show(L + 5);
+          return (
+            <div className="mx-auto max-w-3xl rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
+              <Trophy className="mx-auto mb-3 h-12 w-12 text-amber-400" />
+              <h2 className="text-3xl font-extrabold">
+                {isFinal ? "PÓDIO FINAL" : `Pódio após a Rodada ${questionNumber}`}
+              </h2>
+              <p className="mt-1 text-sm text-slate-400">
+                .
+              </p>
+
+              {/* Top 3 Visual */}
+              <div className="mt-8 grid grid-cols-3 items-end gap-4">
+                <PodiumColumn player={leaderboard[1]} place={2} visible={show(L + 3)} />
+                <PodiumColumn player={leaderboard[0]} place={1} visible={show(L + 4)} />
+                <PodiumColumn player={leaderboard[2]} place={3} visible={show(L + 2)} />
               </div>
 
-              {/* 1º Lugar */}
-              <div className="rounded-t-xl border-2 border-amber-400/60 bg-amber-500/10 p-4 pt-12">
-                <span className="text-3xl font-black text-amber-400">1º</span>
-                <p className="mt-2 truncate text-lg font-extrabold text-white">
-                  {leaderboard[0]?.nickname || "—"}
-                </p>
-                <p className="font-mono text-base font-bold text-amber-300">
-                  {leaderboard[0] ? `${leaderboard[0].score} pts` : ""}
-                </p>
-              </div>
-
-              {/* 3º Lugar */}
-              <div className="rounded-t-xl border border-slate-700 bg-slate-800/50 p-4 pt-6">
-                <span className="text-xl font-black text-amber-600">3º</span>
-                <p className="mt-2 truncate font-bold text-white">
-                  {leaderboard[2]?.nickname || "—"}
-                </p>
-                <p className="font-mono text-sm text-indigo-400">
-                  {leaderboard[2] ? `${leaderboard[2].score} pts` : ""}
-                </p>
-              </div>
-            </div>
-
-            {/* Demais colocados */}
-            {leaderboard.length > 3 && (
-              <div className="mt-6 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/60 text-left">
-                {leaderboard.slice(3).map((p, i) => (
-                  <div key={p.id} className="flex items-center justify-between px-4 py-3 text-sm">
-                    <span>
-                      <strong className="mr-2 text-slate-400">{i + 4}º</strong>
-                      {p.nickname}
-                    </span>
-                    <span className="font-mono font-bold text-indigo-400">{p.score} pts</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-8">
-              {status === "LEADERBOARD" ? (
-                <button
-                  onClick={handleNextQuestion}
-                  disabled={loadingAction}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-8 py-4 text-lg font-extrabold text-white transition hover:bg-emerald-500"
+              {/* Demais colocados */}
+              {L > 0 && (
+                <div
+                  className={`mt-6 divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/60 text-left transition-all duration-700 ${
+                    listBelow ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+                  }`}
                 >
-                  {questionNumber >= questions.length
-                    ? "Finalizar e Exibir Pódio Geral"
-                    : "Próxima Pergunta"}
-                  <ArrowRight className="h-5 w-5" />
-                </button>
-              ) : (
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-8 py-4 font-bold text-white transition hover:bg-indigo-500"
-                >
-                  Voltar ao Painel
-                </Link>
+                  {rest.map((p, i) => (
+                    <RankRow key={p.id} player={p} position={i + 4} visible />
+                  ))}
+                </div>
               )}
+
+              <div
+                className={`mt-8 transition-opacity duration-700 ${
+                  listBelow ? "opacity-100" : "pointer-events-none opacity-0"
+                }`}
+              >
+                {status === "LEADERBOARD" ? (
+                  <button
+                    onClick={handleNextQuestion}
+                    disabled={loadingAction}
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-8 py-4 text-lg font-extrabold text-white transition hover:bg-emerald-500"
+                  >
+                    {questionNumber >= questions.length
+                      ? "Finalizar e Exibir Pódio Geral"
+                      : "Próxima Pergunta"}
+                    <ArrowRight className="h-5 w-5" />
+                  </button>
+                ) : (
+                  <Link
+                    href="/dashboard"
+                    onClick={stopAllSounds}
+                    className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-8 py-4 font-bold text-white transition hover:bg-indigo-500"
+                  >
+                    Voltar ao Painel
+                  </Link>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
       </main>
+    </div>
+  );
+}
+
+const PODIUM_STYLES = {
+  1: {
+    box: "border-2 border-amber-400/60 bg-amber-500/10 pt-12",
+    avatar: 120,
+    ring: "border-amber-400",
+    label: "text-3xl text-amber-400",
+    name: "text-lg font-extrabold",
+    score: "text-base font-bold text-amber-300",
+  },
+  2: {
+    box: "border border-slate-700 bg-slate-800/80 pt-8",
+    avatar: 88,
+    ring: "border-slate-300",
+    label: "text-2xl text-slate-300",
+    name: "font-bold",
+    score: "text-sm text-indigo-400",
+  },
+  3: {
+    box: "border border-slate-700 bg-slate-800/50 pt-6",
+    avatar: 72,
+    ring: "border-amber-600",
+    label: "text-xl text-amber-600",
+    name: "font-bold",
+    score: "text-sm text-indigo-400",
+  },
+} as const;
+
+/** Coluna do pódio (1º, 2º ou 3º), que sobe ao aparecer. */
+function PodiumColumn({
+  player,
+  place,
+  visible,
+}: {
+  player: Player | undefined;
+  place: 1 | 2 | 3;
+  visible: boolean;
+}) {
+  const st = PODIUM_STYLES[place];
+  return (
+    <div
+      className={`rounded-t-xl p-4 transition-all duration-700 ease-out ${st.box} ${
+        visible ? "translate-y-0 scale-100 opacity-100" : "translate-y-16 scale-95 opacity-0"
+      }`}
+    >
+      {player && (
+        <Avatar
+          id={player.avatar}
+          size={st.avatar}
+          alt={player.nickname}
+          className={`mx-auto mb-2 block border-4 ${st.ring}`}
+        />
+      )}
+      <span className={`font-black ${st.label}`}>{place}º</span>
+      <p className={`mt-2 truncate text-white ${st.name}`}>{player?.nickname || "—"}</p>
+      <p className={`font-mono ${st.score}`}>{player ? `${player.score} pts` : ""}</p>
+    </div>
+  );
+}
+
+/** Linha da classificação (4º lugar em diante). */
+function RankRow({
+  id,
+  player,
+  position,
+  visible,
+  large = false,
+}: {
+  id?: string;
+  player: Player;
+  position: number;
+  visible: boolean;
+  large?: boolean;
+}) {
+  return (
+    <div
+      id={id}
+      className={`flex items-center justify-between px-4 transition-all duration-500 ${
+        large ? "py-3 text-lg" : "py-3 text-sm"
+      } ${visible ? "translate-x-0 opacity-100" : "-translate-x-6 opacity-0"}`}
+    >
+      <span className="flex items-center gap-3">
+        <strong className="w-10 text-slate-400">{position}º</strong>
+        <Avatar id={player.avatar} size={large ? 44 : 32} />
+        {player.nickname}
+      </span>
+      <span className="font-mono font-bold text-indigo-400">{player.score} pts</span>
     </div>
   );
 }

@@ -3,7 +3,9 @@
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { pusherClient } from "@/lib/pusher-client";
-import { CheckCircle2, XCircle, Trophy } from "lucide-react";
+import { CheckCircle2, XCircle, Trophy, ChevronLeft, ChevronRight } from "lucide-react";
+import { Avatar } from "@/components/Avatar";
+import { AVATARS } from "@/lib/avatars";
 import { preloadSounds, playSound, unlockSounds } from "@/lib/sound";
 
 type Question = {
@@ -20,12 +22,39 @@ const BUTTON_STYLES = [
   "bg-emerald-600 active:bg-emerald-700",
 ];
 
+// Sessão salva no celular para reconectar após recarregar a página
+const SESSION_KEY = "quiz-player-session";
+type PlayerSession = { pin: string; playerId: string };
+
+function readSession(urlPin: string): PlayerSession | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (!saved?.pin || !saved?.playerId) return null;
+    // Só reconecta se o link aberto for da mesma sala (ou não tiver PIN)
+    if (urlPin && urlPin !== saved.pin) return null;
+    return saved;
+  } catch {
+    return null;
+  }
+}
+
 function JogadorContent() {
   const searchParams = useSearchParams();
   const initialPin = searchParams.get("pin") || "";
 
-  const [pin, setPin] = useState(initialPin);
+  const [savedSession] = useState(() => readSession(initialPin));
+  const [restoring, setRestoring] = useState(savedSession !== null);
+  const [pin, setPin] = useState(savedSession?.pin ?? initialPin);
   const [nickname, setNickname] = useState("");
+  const [avatarIndex, setAvatarIndex] = useState(0);
+  const avatar = AVATARS[avatarIndex];
+
+  // Troca o avatar (-1 = anterior, +1 = próximo) com som de seleção
+  function changeAvatar(step: number) {
+    playSound("select", 0.6);
+    setAvatarIndex((i) => (i + step + AVATARS.length) % AVATARS.length);
+  }
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [joining, setJoining] = useState(false);
@@ -44,6 +73,59 @@ function JogadorContent() {
   useEffect(() => {
     preloadSounds();
   }, []);
+
+  // Reconecta o jogador após recarregar a página
+  useEffect(() => {
+    if (!savedSession) return;
+    let cancelled = false;
+
+    fetch(`/api/rooms/${savedSession.pin}/player/${savedSession.playerId}`)
+      .then(async (res) => {
+        if (cancelled) return;
+        if (!res.ok) {
+          // Jogador ou sala não existem mais: volta para a tela de entrada
+          if (res.status === 404) localStorage.removeItem(SESSION_KEY);
+          return;
+        }
+
+        const data = await res.json();
+        if (cancelled) return;
+
+        setNickname(data.player.nickname);
+        const idx = AVATARS.indexOf(data.player.avatar);
+        setAvatarIndex(idx === -1 ? 0 : idx);
+        setMyRank(data.rank);
+
+        if (data.roomStatus === "IN_PROGRESS" && data.question) {
+          setCurrentQuestion(data.question);
+          if (data.answer) {
+            setAnswerResult(data.answer);
+            setGameState("ANSWERED");
+          } else if (data.timeUp) {
+            setAnswerResult({ isCorrect: false, pointsEarned: 0 });
+            setGameState("ANSWERED");
+          } else {
+            setGameState("QUESTION");
+          }
+        } else if (data.roomStatus === "LEADERBOARD") {
+          setGameState("LEADERBOARD");
+        } else if (data.roomStatus === "FINISHED") {
+          setGameState("FINISHED");
+        } else {
+          setGameState("LOBBY");
+        }
+
+        setPlayerId(data.player.id);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setRestoring(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [savedSession]);
 
   // Escuta os eventos da sala assim que o jogador entra
   useEffect(() => {
@@ -94,7 +176,7 @@ function JogadorContent() {
       const res = await fetch(`/api/rooms/${pin}/join`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nickname }),
+        body: JSON.stringify({ nickname, avatar }),
       });
 
       const data = await res.json();
@@ -106,6 +188,10 @@ function JogadorContent() {
 
       setPlayerId(data.player.id);
       setGameState("LOBBY");
+      localStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify({ pin, playerId: data.player.id } satisfies PlayerSession)
+      );
     } catch {
       setError("Erro de rede.");
     } finally {
@@ -136,6 +222,15 @@ function JogadorContent() {
         pointsEarned: data.pointsEarned,
       });
     }
+  }
+
+  // Enquanto reconecta, evita mostrar o formulário de entrada
+  if (restoring) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-950 p-4 text-slate-300">
+        Reconectando à sala...
+      </div>
+    );
   }
 
   // Tela 1: Formulário de entrada (PIN + Apelido)
@@ -171,6 +266,42 @@ function JogadorContent() {
           </div>
 
           <div>
+            <label className="block text-center text-xs font-semibold uppercase text-slate-400">
+              Escolha seu Avatar
+            </label>
+            <div className="mt-2 flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => changeAvatar(-1)}
+                aria-label="Avatar anterior"
+                className="rounded-full border border-slate-700 bg-slate-800 p-3 text-white transition hover:bg-slate-700 active:scale-90"
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+
+              <Avatar
+                id={avatar}
+                size={144}
+                alt={`Avatar ${avatarIndex + 1}`}
+                priority
+                className="border-4 border-indigo-500 shadow-lg shadow-indigo-500/30"
+              />
+
+              <button
+                type="button"
+                onClick={() => changeAvatar(1)}
+                aria-label="Próximo avatar"
+                className="rounded-full border border-slate-700 bg-slate-800 p-3 text-white transition hover:bg-slate-700 active:scale-90"
+              >
+                <ChevronRight className="h-6 w-6" />
+              </button>
+            </div>
+            <p className="mt-2 text-center text-xs text-slate-500">
+              {avatarIndex + 1} de {AVATARS.length}
+            </p>
+          </div>
+
+          <div>
             <label className="block text-xs font-semibold uppercase text-slate-400">
               Seu Apelido no Pódio
             </label>
@@ -201,7 +332,10 @@ function JogadorContent() {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-slate-950 p-4 text-slate-100">
       <header className="flex items-center justify-between border-b border-slate-800 pb-3 text-sm">
-        <span className="font-bold text-indigo-400">{nickname}</span>
+        <span className="flex items-center gap-2 font-bold text-indigo-400">
+          <Avatar id={avatar} size={32} />
+          {nickname}
+        </span>
         <span className="font-mono text-slate-400">PIN: {pin}</span>
       </header>
 
@@ -271,6 +405,7 @@ function JogadorContent() {
             </h2>
             {myRank && (
               <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+                <Avatar id={avatar} size={96} className="mx-auto mb-3 border-4 border-amber-400/60" />
                 <p className="text-sm text-slate-400">Sua colocação atual</p>
                 <p className="mt-1 text-4xl font-black text-amber-400">
                   {myRank.position}º lugar

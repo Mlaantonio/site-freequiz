@@ -29,7 +29,7 @@ export default async function SalaApresentadorPage({
       },
       players: {
         orderBy: { score: "desc" },
-        select: { id: true, nickname: true, score: true },
+        select: { id: true, nickname: true, avatar: true, score: true },
       },
     },
   });

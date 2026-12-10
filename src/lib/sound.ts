@@ -1,6 +1,6 @@
 "use client";
 
-export type SoundName = "join" | "tick" | "correct" | "wrong" | "podium";
+export type SoundName = "join" | "tick" | "correct" | "wrong" | "podium" | "fundoPergunta" | "win" | "select";
 
 const SOUND_FILES: Record<SoundName, string> = {
   join: "/sounds/join.mp3",
@@ -8,6 +8,9 @@ const SOUND_FILES: Record<SoundName, string> = {
   correct: "/sounds/correct.mp3",
   wrong: "/sounds/wrong.mp3",
   podium: "/sounds/podium.mp3",
+  fundoPergunta: "/sounds/fundo-pergunta.mp3",
+  win: "/sounds/win.mp3",
+  select: "/sounds/select.mp3",
 };
 
 const MUTE_KEY = "quiz-sound-muted";
@@ -79,4 +82,30 @@ export function playSound(name: SoundName, volume = 1) {
   audio.volume = Math.min(1, Math.max(0, volume));
   audio.currentTime = 0;
   audio.play().catch(() => {});
+}
+
+/** Toca um som em loop (música de fundo) até chamar stopSound. */
+export function startLoop(name: SoundName, volume = 1) {
+  if (isMuted()) return;
+  const audio = getAudio(name);
+  if (!audio) return;
+  audio.loop = true;
+  audio.volume = Math.min(1, Math.max(0, volume));
+  if (!audio.paused) return;
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+}
+
+/** Para um som (inclusive os em loop) e volta ao início. */
+export function stopSound(name: SoundName) {
+  const audio = cache.get(name);
+  if (!audio) return;
+  audio.pause();
+  audio.currentTime = 0;
+  audio.loop = false;
+}
+
+/** Para todos os sons que estiverem tocando. */
+export function stopAllSounds() {
+  cache.forEach((_, name) => stopSound(name));
 }

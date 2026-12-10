@@ -44,7 +44,7 @@ export async function POST(
         where: { roomId: room.id },
         orderBy: { score: "desc" },
         take: 10,
-        select: { id: true, nickname: true, score: true },
+        select: { id: true, nickname: true, avatar: true, score: true },
       });
 
       await pusherServer.trigger(`room-${pin}`, "round-leaderboard", {
@@ -70,7 +70,7 @@ export async function POST(
         const finalPodium = await prisma.roomPlayer.findMany({
           where: { roomId: room.id },
           orderBy: { score: "desc" },
-          select: { id: true, nickname: true, score: true },
+          select: { id: true, nickname: true, avatar: true, score: true },
         });
 
         await pusherServer.trigger(`room-${pin}`, "game-finished", {
