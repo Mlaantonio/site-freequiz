@@ -1,23 +1,21 @@
 import { PrismaClient } from "@prisma/client";
-import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log("Cadastrando Quiz de Natal...");
 
-  const passwordHash = await bcrypt.hash("123456", 10);
+  // O autor do quiz deve ser uma conta já cadastrada no site.
+  // Informe o e-mail dela na variável SEED_AUTHOR_EMAIL (ex.: no .env).
+  const authorEmail = process.env.SEED_AUTHOR_EMAIL;
+  if (!authorEmail) {
+    throw new Error("Defina SEED_AUTHOR_EMAIL com o e-mail do autor do quiz.");
+  }
 
-  // Garante que o usuário autor existe no banco
-  const user = await prisma.user.upsert({
-    where: { email: "admin@quiz.com" },
-    update: {},
-    create: {
-      name: "Criador Teste",
-      email: "admin@quiz.com",
-      passwordHash,
-    },
-  });
+  const user = await prisma.user.findUnique({ where: { email: authorEmail } });
+  if (!user) {
+    throw new Error(`Nenhum usuário encontrado com o e-mail ${authorEmail}.`);
+  }
 
   const natalQuiz = await prisma.quiz.create({
     data: {

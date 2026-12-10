@@ -24,7 +24,7 @@ export default async function HomePage() {
       <header className="border-b border-slate-800 bg-slate-900/60 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link href="/" className="text-xl font-extrabold tracking-tight text-indigo-400">
-            QuizLive<span className="text-white">.io</span>
+            Quiz do Mario<span className="text-white">.io</span>
           </Link>
 
           <nav className="flex items-center gap-4">
@@ -55,7 +55,7 @@ export default async function HomePage() {
           <div className="grid gap-8 md:grid-cols-2 md:items-center">
             <div>
               <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-                Quizzes simultâneos em tempo real com pódio ao vivo.
+                Quizzes em grupo com pódio.
               </h1>
               <p className="mt-4 text-slate-300">
                 Entre em uma partida escaneando o QR Code da tela principal ou jogue qualquer quiz público abaixo sem precisar de cadastro.

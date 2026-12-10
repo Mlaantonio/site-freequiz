@@ -60,7 +60,7 @@ function LoginForm() {
       <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
         <div className="mb-6 text-center">
           <Link href="/" className="text-2xl font-extrabold text-indigo-400">
-            QuizLive<span className="text-white">.io</span>
+            Quiz do Mario<span className="text-white">.io</span>
           </Link>
           <h1 className="mt-3 text-xl font-bold">
             {isRegister ? "Criar nova conta" : "Acessar área do criador"}

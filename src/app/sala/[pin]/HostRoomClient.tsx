@@ -370,7 +370,7 @@ export function HostRoomClient({
                 disabled={loadingAction}
                 className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 font-bold text-white transition hover:bg-indigo-500"
               >
-                Encerrar Tempo e Ver Pódio da Rodada
+                Encerrar antes do Tempo
                 <ArrowRight className="h-5 w-5" />
               </button>
             </div>
@@ -419,7 +419,7 @@ export function HostRoomClient({
             <div className="mx-auto max-w-3xl rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center">
               <Trophy className="mx-auto mb-3 h-12 w-12 text-amber-400" />
               <h2 className="text-3xl font-extrabold">
-                {isFinal ? "PÓDIO FINAL" : `Pódio após a Rodada ${questionNumber}`}
+                {isFinal ? "PÓDIO FINAL" : `Classificação da Rodada ${questionNumber}`}
               </h2>
               <p className="mt-1 text-sm text-slate-400">
                 .

@@ -419,7 +419,7 @@ function JogadorContent() {
         )}
       </main>
 
-      <footer className="text-center text-xs text-slate-500">QuizLive.io</footer>
+      <footer className="text-center text-xs text-slate-500">Quiz do Mario</footer>
     </div>
   );
 }
