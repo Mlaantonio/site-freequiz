@@ -26,6 +26,7 @@ import {
 } from "@/lib/sound";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
+import { SaradosShield } from "@/components/BrandLogo";
 
 type Player = { id: string; nickname: string; avatar: string; score: number };
 type Question = {
@@ -40,7 +41,7 @@ type Question = {
 const OPTION_COLORS = [
   "bg-rose-600 border-rose-400",
   "bg-blue-600 border-blue-400",
-  "bg-amber-500 border-amber-300 text-slate-950",
+  "bg-amber-500 border-amber-300 text-pine-950",
   "bg-emerald-600 border-emerald-400",
 ];
 
@@ -248,14 +249,17 @@ export function HostRoomClient({
   }
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-slate-950 p-6 text-slate-100">
+    <div className="flex h-screen flex-col overflow-hidden p-6 text-pine-100">
       {/* Barra superior */}
-      <header className="mx-auto mb-6 flex w-full max-w-[110rem] shrink-0 items-center justify-between gap-4 border-b border-slate-800 pb-4">
-        <div className="min-w-0">
-          <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
-            Sala ao Vivo
-          </span>
-          <h1 className="truncate text-2xl font-bold">{quizTitle}</h1>
+      <header className="mx-auto mb-6 flex w-full max-w-[110rem] shrink-0 items-center justify-between gap-4 border-b border-pine-800 pb-4">
+        <div className="flex min-w-0 items-center gap-4">
+          <SaradosShield size="4rem" priority />
+          <div className="min-w-0">
+            <span className="text-sm font-semibold uppercase tracking-wider text-noel-400">
+              Sarados · Sala ao Vivo
+            </span>
+            <h1 className="text-gold truncate text-3xl font-black">{quizTitle}</h1>
+          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-4">
@@ -263,12 +267,12 @@ export function HostRoomClient({
             onClick={toggleSound}
             title={soundOn ? "Silenciar sons" : "Ativar sons"}
             aria-label={soundOn ? "Silenciar sons" : "Ativar sons"}
-            className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-slate-300 transition hover:bg-slate-800 hover:text-white"
+            className="rounded-xl border border-pine-700 bg-pine-900 p-3 text-pine-300 transition hover:bg-pine-800 hover:text-white"
           >
             {soundOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
           </button>
-          <div className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-right">
-            <span className="block text-[10px] uppercase text-slate-400">PIN da Sala</span>
+          <div className="rounded-xl border border-pine-700 bg-pine-900 px-4 py-2 text-right">
+            <span className="block text-[10px] uppercase text-pine-400">PIN da Sala</span>
             <span className="font-mono text-2xl font-black tracking-widest text-emerald-400">
               {pin}
             </span>
@@ -280,8 +284,8 @@ export function HostRoomClient({
         {/* FASE 1: LOBBY COM QR CODE */}
         {status === "WAITING" && (
           <div className="grid min-h-0 flex-1 grid-cols-2 gap-6">
-            <div className="flex min-h-0 flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
-              <p className="mb-4 shrink-0 text-lg font-medium text-slate-300">
+            <div className="flex min-h-0 flex-col items-center justify-center rounded-2xl border border-pine-800 bg-pine-900 p-6 text-center">
+              <p className="mb-4 shrink-0 text-lg font-medium text-pine-300">
                 Aponte a câmera do celular para entrar na partida:
               </p>
 
@@ -291,23 +295,23 @@ export function HostRoomClient({
                 )}
               </div>
 
-              <p className="mt-4 shrink-0 break-all font-mono text-sm text-slate-400">{joinUrl}</p>
+              <p className="mt-4 shrink-0 break-all font-mono text-sm text-pine-400">{joinUrl}</p>
             </div>
 
-            <div className="flex min-h-0 flex-col rounded-2xl border border-slate-800 bg-slate-900 p-6">
+            <div className="flex min-h-0 flex-col rounded-2xl border border-pine-800 bg-pine-900 p-6">
               <div className="flex min-h-0 flex-1 flex-col">
                 <div className="mb-6 flex shrink-0 items-center justify-between">
                   <h2 className="flex items-center gap-2 text-2xl font-bold">
-                    <Users className="h-6 w-6 text-indigo-400" />
+                    <Users className="h-6 w-6 text-noel-400" />
                     Jogadores Conectados
                   </h2>
-                  <span className="rounded-full bg-indigo-500/20 px-3 py-1 text-sm font-bold text-indigo-300">
+                  <span className="rounded-full bg-noel-500/20 px-3 py-1 text-sm font-bold text-noel-300">
                     {players.length}
                   </span>
                 </div>
 
                 {players.length === 0 ? (
-                  <p className="py-12 text-center text-slate-400">
+                  <p className="py-12 text-center text-pine-400">
                     Aguardando participantes escanearem o QR Code...
                   </p>
                 ) : (
@@ -315,7 +319,7 @@ export function HostRoomClient({
                     {players.map((p) => (
                       <span
                         key={p.id}
-                        className="flex items-center gap-2 rounded-full border border-slate-700 bg-slate-800 py-1 pl-1 pr-4 text-lg font-semibold text-white"
+                        className="flex items-center gap-2 rounded-full border border-pine-700 bg-pine-800 py-1 pl-1 pr-4 text-lg font-semibold text-white"
                       >
                         <Avatar id={p.avatar} size="2.75rem" sizes="64px" />
                         {p.nickname}
@@ -340,8 +344,8 @@ export function HostRoomClient({
         {/* FASE 2: PERGUNTA ATIVA */}
         {status === "IN_PROGRESS" && currentQuestion && (
           <div className="flex min-h-0 flex-1 flex-col gap-5">
-            <div className="flex shrink-0 items-center justify-between rounded-2xl border border-slate-800 bg-slate-900 px-6 py-4">
-              <span className="text-lg font-semibold text-slate-400">
+            <div className="flex shrink-0 items-center justify-between rounded-2xl border border-pine-800 bg-pine-900 px-6 py-4">
+              <span className="text-lg font-semibold text-pine-400">
                 Pergunta {questionNumber} de {questions.length}
               </span>
 
@@ -358,7 +362,7 @@ export function HostRoomClient({
               </div>
             </div>
 
-            <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 px-10 py-6 text-center">
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-pine-800 bg-pine-900 px-10 py-6 text-center">
               <h2 className="break-words text-6xl font-extrabold leading-tight">
                 {currentQuestion.text}
               </h2>
@@ -381,7 +385,7 @@ export function HostRoomClient({
               <button
                 onClick={handleShowLeaderboard}
                 disabled={loadingAction}
-                className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 font-bold text-white transition hover:bg-indigo-500"
+                className="flex items-center gap-2 rounded-xl bg-noel-600 px-6 py-3 font-bold text-white transition hover:bg-noel-500"
               >
                 Encerrar antes do Tempo
                 <ArrowRight className="h-5 w-5" />
@@ -403,14 +407,14 @@ export function HostRoomClient({
             const revealedRows = Math.min(revealStep, L);
             return (
               <div
-                className={`mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center transition-opacity duration-700 ${
+                className={`mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col rounded-2xl border border-pine-800 bg-pine-900 p-6 text-center transition-opacity duration-700 ${
                   revealStep === L + 1 ? "opacity-0" : "opacity-100"
                 }`}
               >
                 <Trophy className="mx-auto mb-2 h-12 w-12 shrink-0 text-amber-400" />
-                <h2 className="shrink-0 text-4xl font-extrabold">Classificação Final</h2>
+                <h2 className="text-gold shrink-0 text-4xl font-black uppercase">Classificação Final</h2>
 
-                <div className="mt-6 min-h-0 flex-1 divide-y divide-slate-800 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/60 text-left">
+                <div className="mt-6 min-h-0 flex-1 divide-y divide-pine-800 overflow-y-auto rounded-xl border border-pine-800 bg-pine-950/60 text-left">
                   {rest.map((p, i) => (
                     <RankRow
                       key={p.id}
@@ -429,12 +433,11 @@ export function HostRoomClient({
           // Parte 2: colunas 3º → 2º → 1º e, por fim, a lista embaixo
           const listBelow = show(L + 5);
           return (
-            <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center">
-              <Trophy className="mx-auto mb-2 h-10 w-10 shrink-0 text-amber-400" />
-              <h2 className="shrink-0 text-4xl font-extrabold">
+            <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col rounded-2xl border border-pine-800 bg-pine-900 p-6 text-center">
+              <h2 className="text-gold shrink-0 text-4xl font-black uppercase">
                 {isFinal ? "PÓDIO FINAL" : `Classificação da Rodada ${questionNumber}`}
               </h2>
-              <p className="mt-1 shrink-0 text-sm text-slate-400">
+              <p className="mt-1 shrink-0 text-sm text-pine-400">
                 .
               </p>
 
@@ -448,7 +451,7 @@ export function HostRoomClient({
               {/* Demais colocados */}
               {L > 0 && (
                 <div
-                  className={`mt-4 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-x-6 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/60 text-left transition-all duration-700 ${
+                  className={`mt-4 grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-x-6 overflow-y-auto rounded-xl border border-pine-800 bg-pine-950/60 text-left transition-all duration-700 ${
                     listBelow ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
                   }`}
                 >
@@ -478,7 +481,7 @@ export function HostRoomClient({
                   <Link
                     href="/dashboard"
                     onClick={stopAllSounds}
-                    className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-8 py-4 font-bold text-white transition hover:bg-indigo-500"
+                    className="inline-flex items-center gap-2 rounded-xl bg-noel-600 px-8 py-4 font-bold text-white transition hover:bg-noel-500"
                   >
                     Voltar ao Painel
                   </Link>
@@ -494,28 +497,37 @@ export function HostRoomClient({
 
 const PODIUM_STYLES = {
   1: {
-    box: "border-2 border-amber-400/60 bg-amber-500/10 pt-10",
-    avatar: "9rem",
+    title: "Sarado",
+    box: "border-2 border-amber-400/70 bg-gradient-to-b from-noel-800/70 to-pine-900/90 pt-6 shadow-[0_0_40px_rgba(232,184,62,0.25)]",
+    avatar: "7rem",
     ring: "border-amber-400",
-    label: "text-3xl text-amber-400",
+    shield: "4.25rem",
+    titleSize: "text-4xl",
+    label: "text-2xl text-amber-300",
     name: "text-2xl font-extrabold",
     score: "text-lg font-bold text-amber-300",
   },
   2: {
-    box: "border border-slate-700 bg-slate-800/80 pt-8",
-    avatar: "6.5rem",
-    ring: "border-slate-300",
-    label: "text-2xl text-slate-300",
+    title: "Saradinho",
+    box: "border border-amber-200/30 bg-gradient-to-b from-pine-700/80 to-pine-900/90 pt-5",
+    avatar: "5.5rem",
+    ring: "border-pine-200",
+    shield: "3.25rem",
+    titleSize: "text-2xl",
+    label: "text-xl text-pine-200",
     name: "text-xl font-bold",
-    score: "text-base text-indigo-400",
+    score: "text-base font-bold text-pine-200",
   },
   3: {
-    box: "border border-slate-700 bg-slate-800/50 pt-6",
-    avatar: "5.5rem",
+    title: "Saradinho",
+    box: "border border-amber-700/40 bg-gradient-to-b from-noel-900/70 to-pine-900/90 pt-4",
+    avatar: "4.5rem",
     ring: "border-amber-600",
+    shield: "3rem",
+    titleSize: "text-2xl",
     label: "text-xl text-amber-600",
     name: "text-xl font-bold",
-    score: "text-base text-indigo-400",
+    score: "text-base font-bold text-amber-500",
   },
 } as const;
 
@@ -532,7 +544,7 @@ function PodiumColumn({
   const st = PODIUM_STYLES[place];
   return (
     <div
-      className={`rounded-t-xl p-4 transition-all duration-700 ease-out ${st.box} ${
+      className={`flex flex-col items-center rounded-t-xl px-4 pb-3 transition-all duration-700 ease-out ${st.box} ${
         visible ? "translate-y-0 scale-100 opacity-100" : "translate-y-16 scale-95 opacity-0"
       }`}
     >
@@ -542,12 +554,20 @@ function PodiumColumn({
           size={st.avatar}
           sizes="256px"
           alt={player.nickname}
-          className={`mx-auto mb-2 block border-4 ${st.ring}`}
+          className={`mb-2 border-4 ${st.ring}`}
         />
       )}
-      <span className={`font-black ${st.label}`}>{place}º</span>
-      <p className={`mt-2 truncate text-white ${st.name}`}>{player?.nickname || "—"}</p>
+      <p className={`w-full truncate text-white ${st.name}`}>{player?.nickname || "—"}</p>
       <p className={`font-mono ${st.score}`}>{player ? `${player.score} pts` : ""}</p>
+
+      {/* Título dos Sarados: "Sarado" para o campeão, "Saradinho" para 2º e 3º */}
+      <div className="mt-2 flex w-full flex-col items-center border-t border-amber-500/30 pt-2">
+        <SaradosShield size={st.shield} />
+        <span className={`text-gold mt-1 font-black uppercase leading-none ${st.titleSize}`}>
+          {st.title}
+        </span>
+        <span className={`mt-1 font-black ${st.label}`}>{place}º lugar</span>
+      </div>
     </div>
   );
 }
@@ -570,15 +590,15 @@ function RankRow({
     <div
       id={id}
       className={`flex items-center justify-between px-4 transition-all duration-500 ${
-        large ? "py-3 text-2xl" : "border-b border-slate-800 py-2 text-lg"
+        large ? "py-3 text-2xl" : "border-b border-pine-800 py-2 text-lg"
       } ${visible ? "translate-x-0 opacity-100" : "-translate-x-6 opacity-0"}`}
     >
       <span className="flex items-center gap-3">
-        <strong className="w-10 text-slate-400">{position}º</strong>
+        <strong className="w-10 text-pine-400">{position}º</strong>
         <Avatar id={player.avatar} size={large ? "3.5rem" : "2.5rem"} sizes="96px" />
         {player.nickname}
       </span>
-      <span className="font-mono font-bold text-indigo-400">{player.score} pts</span>
+      <span className="font-mono font-bold text-noel-400">{player.score} pts</span>
     </div>
   );
 }

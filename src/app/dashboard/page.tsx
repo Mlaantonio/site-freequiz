@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { LogoutButton } from "@/components/LogoutButton";
 import { Lock, Globe, Play, Plus, ShieldCheck } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export const dynamic = "force-dynamic";
 
@@ -31,14 +32,14 @@ export default async function DashboardPage() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-900">
+    <div className="min-h-screen text-pine-100">
+      <header className="border-b border-amber-500/20 bg-pine-950/70 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-6">
-            <Link href="/" className="text-xl font-extrabold text-indigo-400">
-              QuizLive<span className="text-white">.io</span>
+            <Link href="/" aria-label="Página inicial">
+              <BrandLogo size="sm" />
             </Link>
-            <span className="hidden text-sm text-slate-400 sm:inline">
+            <span className="hidden text-sm text-pine-400 sm:inline">
               Olá, <strong className="text-white">{auth.user.name}</strong>
             </span>
           </div>
@@ -46,7 +47,7 @@ export default async function DashboardPage() {
           <div className="flex items-center gap-3">
             <Link
               href="/criar-quiz"
-              className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+              className="flex items-center gap-2 rounded-lg bg-noel-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-noel-500"
             >
               <Plus className="h-4 w-4" />
               Novo Quiz
@@ -61,7 +62,7 @@ export default async function DashboardPage() {
         <section>
           <div className="mb-6">
             <h1 className="text-2xl font-bold">Meus Quizzes</h1>
-            <p className="text-sm text-slate-400">
+            <p className="text-sm text-pine-400">
               Apenas você pode visualizar e iniciar seus quizzes privados.
             </p>
           </div>
@@ -70,7 +71,7 @@ export default async function DashboardPage() {
             {myQuizzes.map((quiz) => (
               <div
                 key={quiz.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900 p-6"
+                className="flex flex-col justify-between rounded-xl border border-pine-800 bg-pine-900 p-6"
               >
                 <div>
                   <div className="mb-3 flex items-center justify-between">
@@ -83,21 +84,21 @@ export default async function DashboardPage() {
                         <Lock className="h-3 w-3" /> Privado
                       </span>
                     )}
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-pine-400">
                       {quiz._count.questions} perguntas
                     </span>
                   </div>
 
                   <h2 className="text-lg font-bold">{quiz.title}</h2>
-                  <p className="mt-2 text-sm text-slate-400">
+                  <p className="mt-2 text-sm text-pine-400">
                     {quiz.description || "Sem descrição."}
                   </p>
                 </div>
 
-                <div className="mt-6 border-t border-slate-800 pt-4">
+                <div className="mt-6 border-t border-pine-800 pt-4">
                   <Link
                     href={`/sala/nova?quizId=${quiz.id}`}
-                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-noel-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-noel-500"
                   >
                     <Play className="h-4 w-4" />
                     Abrir Sala ao Vivo
@@ -109,15 +110,15 @@ export default async function DashboardPage() {
         </section>
 
         {/* Seção: Auditoria de Acessos e Tokens */}
-        <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-6">
+        <section className="rounded-xl border border-pine-800 bg-pine-900/60 p-6">
           <div className="mb-4 flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-indigo-400" />
+            <ShieldCheck className="h-5 w-5 text-noel-400" />
             <h2 className="text-lg font-bold">Histórico de Acessos e Sessões</h2>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-800 text-xs uppercase text-slate-400">
+              <thead className="border-b border-pine-800 text-xs uppercase text-pine-400">
                 <tr>
                   <th className="py-3 pr-4">Status</th>
                   <th className="py-3 pr-4">IP</th>
@@ -125,7 +126,7 @@ export default async function DashboardPage() {
                   <th className="py-3 pr-4">Expira em</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 text-slate-300">
+              <tbody className="divide-y divide-pine-800/60 text-pine-300">
                 {sessions.map((s) => {
                   const expired = s.expiresAt < new Date();
                   const isCurrent = s.id === auth.sessionId;
@@ -133,7 +134,7 @@ export default async function DashboardPage() {
                     <tr key={s.id}>
                       <td className="py-3 pr-4">
                         {isCurrent ? (
-                          <span className="rounded bg-indigo-500/20 px-2 py-0.5 text-xs font-semibold text-indigo-300">
+                          <span className="rounded bg-noel-500/20 px-2 py-0.5 text-xs font-semibold text-noel-300">
                             Sessão Atual
                           </span>
                         ) : s.isRevoked ? (
@@ -141,7 +142,7 @@ export default async function DashboardPage() {
                             Encerrada
                           </span>
                         ) : expired ? (
-                          <span className="rounded bg-slate-700 px-2 py-0.5 text-xs text-slate-300">
+                          <span className="rounded bg-pine-700 px-2 py-0.5 text-xs text-pine-300">
                             Expirada
                           </span>
                         ) : (

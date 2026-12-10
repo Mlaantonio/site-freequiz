@@ -7,6 +7,7 @@ import { CheckCircle2, XCircle, Trophy, ChevronLeft, ChevronRight } from "lucide
 import { Avatar } from "@/components/Avatar";
 import { AVATARS } from "@/lib/avatars";
 import { preloadSounds, playSound, unlockSounds } from "@/lib/sound";
+import { BrandLogo } from "@/components/BrandLogo";
 
 type Question = {
   id: string;
@@ -18,7 +19,7 @@ type Question = {
 const BUTTON_STYLES = [
   "bg-rose-600 active:bg-rose-700",
   "bg-blue-600 active:bg-blue-700",
-  "bg-amber-500 text-slate-950 active:bg-amber-600",
+  "bg-amber-500 text-pine-950 active:bg-amber-600",
   "bg-emerald-600 active:bg-emerald-700",
 ];
 
@@ -227,7 +228,7 @@ function JogadorContent() {
   // Enquanto reconecta, evita mostrar o formulário de entrada
   if (restoring) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 p-4 text-slate-300">
+      <div className="flex min-h-screen items-center justify-center p-4 text-pine-300">
         Reconectando à sala...
       </div>
     );
@@ -236,12 +237,15 @@ function JogadorContent() {
   // Tela 1: Formulário de entrada (PIN + Apelido)
   if (!playerId) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 p-4 text-slate-100">
+      <div className="flex min-h-screen items-center justify-center p-4 text-pine-100">
         <form
           onSubmit={handleJoin}
-          className="w-full max-w-sm space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl"
+          className="w-full max-w-sm space-y-4 rounded-2xl border border-pine-800 bg-pine-900 p-6 shadow-xl"
         >
-          <h1 className="text-center text-2xl font-extrabold text-indigo-400">
+          <div className="flex justify-center">
+            <BrandLogo size="md" />
+          </div>
+          <h1 className="text-gold text-center text-2xl font-black uppercase">
             Entrar no Quiz
           </h1>
 
@@ -252,7 +256,7 @@ function JogadorContent() {
           )}
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-slate-400">
+            <label className="block text-xs font-semibold uppercase text-pine-400">
               PIN da Sala
             </label>
             <input
@@ -261,12 +265,12 @@ function JogadorContent() {
               maxLength={6}
               value={pin}
               onChange={(e) => setPin(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-center font-mono text-xl font-bold tracking-widest text-white"
+              className="mt-1 w-full rounded-xl border border-pine-700 bg-pine-950 p-3 text-center font-mono text-xl font-bold tracking-widest text-white"
             />
           </div>
 
           <div>
-            <label className="block text-center text-xs font-semibold uppercase text-slate-400">
+            <label className="block text-center text-xs font-semibold uppercase text-pine-400">
               Escolha seu Avatar
             </label>
             <div className="mt-2 flex items-center justify-between gap-2">
@@ -274,7 +278,7 @@ function JogadorContent() {
                 type="button"
                 onClick={() => changeAvatar(-1)}
                 aria-label="Avatar anterior"
-                className="rounded-full border border-slate-700 bg-slate-800 p-3 text-white transition hover:bg-slate-700 active:scale-90"
+                className="rounded-full border border-pine-700 bg-pine-800 p-3 text-white transition hover:bg-pine-700 active:scale-90"
               >
                 <ChevronLeft className="h-6 w-6" />
               </button>
@@ -284,25 +288,25 @@ function JogadorContent() {
                 size={144}
                 alt={`Avatar ${avatarIndex + 1}`}
                 priority
-                className="border-4 border-indigo-500 shadow-lg shadow-indigo-500/30"
+                className="border-4 border-noel-500 shadow-lg shadow-noel-500/30"
               />
 
               <button
                 type="button"
                 onClick={() => changeAvatar(1)}
                 aria-label="Próximo avatar"
-                className="rounded-full border border-slate-700 bg-slate-800 p-3 text-white transition hover:bg-slate-700 active:scale-90"
+                className="rounded-full border border-pine-700 bg-pine-800 p-3 text-white transition hover:bg-pine-700 active:scale-90"
               >
                 <ChevronRight className="h-6 w-6" />
               </button>
             </div>
-            <p className="mt-2 text-center text-xs text-slate-500">
+            <p className="mt-2 text-center text-xs text-pine-500">
               {avatarIndex + 1} de {AVATARS.length}
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase text-slate-400">
+            <label className="block text-xs font-semibold uppercase text-pine-400">
               Seu Apelido no Pódio
             </label>
             <input
@@ -312,7 +316,7 @@ function JogadorContent() {
               placeholder="Ex: Jalim"
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-center text-lg font-bold text-white"
+              className="mt-1 w-full rounded-xl border border-pine-700 bg-pine-950 p-3 text-center text-lg font-bold text-white"
             />
           </div>
 
@@ -330,13 +334,13 @@ function JogadorContent() {
 
   // Tela 2: Conectado, aguardando início ou exibição de respostas
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-slate-950 p-4 text-slate-100">
-      <header className="flex items-center justify-between border-b border-slate-800 pb-3 text-sm">
-        <span className="flex items-center gap-2 font-bold text-indigo-400">
+    <div className="flex min-h-screen flex-col justify-between p-4 text-pine-100">
+      <header className="flex items-center justify-between border-b border-pine-800 pb-3 text-sm">
+        <span className="flex items-center gap-2 font-bold text-noel-400">
           <Avatar id={avatar} size={32} />
           {nickname}
         </span>
-        <span className="font-mono text-slate-400">PIN: {pin}</span>
+        <span className="font-mono text-pine-400">PIN: {pin}</span>
       </header>
 
       <main className="my-auto py-6">
@@ -346,7 +350,7 @@ function JogadorContent() {
               ✓
             </div>
             <h2 className="text-2xl font-extrabold">Você está na sala!</h2>
-            <p className="mt-2 text-slate-400">
+            <p className="mt-2 text-pine-400">
               Veja seu nome na tela principal e aguarde o início.
             </p>
           </div>
@@ -354,7 +358,7 @@ function JogadorContent() {
 
         {gameState === "QUESTION" && currentQuestion && (
           <div className="space-y-4">
-            <p className="text-center text-base font-bold text-slate-200">
+            <p className="text-center text-base font-bold text-pine-200">
               {currentQuestion.text}
             </p>
             <div className="grid grid-cols-1 gap-3">
@@ -376,7 +380,7 @@ function JogadorContent() {
         {gameState === "ANSWERED" && (
           <div className="text-center">
             {!answerResult ? (
-              <p className="text-lg font-semibold text-slate-300">
+              <p className="text-lg font-semibold text-pine-300">
                 Calculando pontuação...
               </p>
             ) : answerResult.isCorrect ? (
@@ -391,7 +395,7 @@ function JogadorContent() {
               <div className="space-y-2">
                 <XCircle className="mx-auto h-16 w-16 text-rose-500" />
                 <h2 className="text-3xl font-black text-rose-400">Resposta incorreta</h2>
-                <p className="text-slate-400">0 pontos nesta rodada</p>
+                <p className="text-pine-400">0 pontos nesta rodada</p>
               </div>
             )}
           </div>
@@ -404,13 +408,13 @@ function JogadorContent() {
               {gameState === "FINISHED" ? "Fim de Jogo!" : "Fim da Rodada!"}
             </h2>
             {myRank && (
-              <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900 p-6">
+              <div className="mt-4 rounded-2xl border border-pine-800 bg-pine-900 p-6">
                 <Avatar id={avatar} size={96} className="mx-auto mb-3 border-4 border-amber-400/60" />
-                <p className="text-sm text-slate-400">Sua colocação atual</p>
+                <p className="text-sm text-pine-400">Sua colocação atual</p>
                 <p className="mt-1 text-4xl font-black text-amber-400">
                   {myRank.position}º lugar
                 </p>
-                <p className="mt-2 font-mono text-lg font-bold text-indigo-400">
+                <p className="mt-2 font-mono text-lg font-bold text-noel-400">
                   {myRank.score} pontos acumulados
                 </p>
               </div>
@@ -419,14 +423,16 @@ function JogadorContent() {
         )}
       </main>
 
-      <footer className="text-center text-xs text-slate-500">Quiz do Mario</footer>
+      <footer className="flex justify-center opacity-80">
+        <BrandLogo size="sm" />
+      </footer>
     </div>
   );
 }
 
 export default function JogarPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950 p-6 text-white">Carregando sala...</div>}>
+    <Suspense fallback={<div className="min-h-screen p-6 text-white">Carregando sala...</div>}>
       <JogadorContent />
     </Suspense>
   );

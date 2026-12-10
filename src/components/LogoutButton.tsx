@@ -15,7 +15,7 @@ export function LogoutButton() {
   return (
     <button
       onClick={handleLogout}
-      className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:bg-red-950 hover:border-red-800 hover:text-red-200"
+      className="flex items-center gap-2 rounded-lg border border-pine-700 bg-pine-800 px-3.5 py-2 text-sm font-medium text-pine-200 transition hover:bg-red-950 hover:border-red-800 hover:text-red-200"
     >
       <LogOut className="h-4 w-4" />
       Sair

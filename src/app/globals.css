@@ -1,8 +1,52 @@
 @import "tailwindcss";
 
+/*
+ * Tema "Sarados" (Natal): verde-pinheiro, vermelho natalino e dourado.
+ *  - pine  → fundos, bordas e textos neutros (substitui o antigo "slate")
+ *  - noel  → cor de destaque, botões e links (substitui o antigo "indigo")
+ *  - amber → redefinido como dourado metálico
+ */
+@theme {
+  --color-pine-50: #f6f1e4;
+  --color-pine-100: #fbf4e4;
+  --color-pine-200: #ece3cf;
+  --color-pine-300: #c9d3c3;
+  --color-pine-400: #93ab99;
+  --color-pine-500: #66826e;
+  --color-pine-600: #44604c;
+  --color-pine-700: #2b4535;
+  --color-pine-800: #1a3326;
+  --color-pine-900: #10241a;
+  --color-pine-950: #06140e;
+
+  --color-noel-50: #fff1f1;
+  --color-noel-100: #ffe0e0;
+  --color-noel-200: #ffc6c6;
+  --color-noel-300: #ff9b9b;
+  --color-noel-400: #f86565;
+  --color-noel-500: #e2333b;
+  --color-noel-600: #c41a22;
+  --color-noel-700: #a1121b;
+  --color-noel-800: #85131b;
+  --color-noel-900: #6e161c;
+  --color-noel-950: #3c0609;
+
+  --color-amber-50: #fdf9ec;
+  --color-amber-100: #faf0c9;
+  --color-amber-200: #f5df8f;
+  --color-amber-300: #f0cb62;
+  --color-amber-400: #e8b83e;
+  --color-amber-500: #d49a22;
+  --color-amber-600: #b27819;
+  --color-amber-700: #8e5917;
+  --color-amber-800: #75451a;
+  --color-amber-900: #63391a;
+  --color-amber-950: #391c0b;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: var(--color-pine-950);
+  --foreground: var(--color-pine-100);
 }
 
 @theme inline {
@@ -12,15 +56,40 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* Fundo festivo: brilho vermelho e verde com pontinhos dourados (luzes) */
 body {
-  background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 10% 0%, rgb(196 26 34 / 0.3), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 95% 100%, rgb(21 94 52 / 0.45), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 50%, rgb(232 184 62 / 0.06), transparent 75%);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(240 203 98 / 0.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 70% 80%, rgb(255 255 255 / 0.7) 0 1px, transparent 2px),
+    radial-gradient(circle at 85% 15%, rgb(240 203 98 / 0.7) 0 1px, transparent 2px),
+    radial-gradient(circle at 40% 60%, rgb(248 101 101 / 0.6) 0 1px, transparent 2px);
+  /* Tamanhos "quebrados" para os pontos não formarem uma grade regular */
+  background-size: 173px 157px, 241px 263px, 311px 293px, 197px 229px;
+  background-position: 0 0, 37px 71px, 113px 19px, 61px 131px;
+}
+
+/* Texto dourado metálico, como o "SARADOS" do logo */
+.text-gold {
+  background: linear-gradient(180deg, #fff3c4 0%, #f0cb62 35%, #c8891c 70%, #f5d77a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 rgb(110 22 28 / 0.9));
 }

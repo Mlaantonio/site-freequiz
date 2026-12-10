@@ -22,7 +22,7 @@ export function Avatar({
 }) {
   return (
     <span
-      className={`relative inline-block shrink-0 overflow-hidden rounded-full bg-slate-800 ${className}`}
+      className={`relative inline-block shrink-0 overflow-hidden rounded-full bg-pine-800 ${className}`}
       style={{ width: size, height: size }}
     >
       <Image
