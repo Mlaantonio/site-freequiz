@@ -2,8 +2,8 @@
 
 # Pega o PIN passado no terminal ou usa 966189 como padrão se nada for digitado
 PIN=${1:-966189}
-URL="http://localhost:3000/jogar?pin=$PIN"
-QTD_JOGADORES=8
+URL="http://sarados-two.vercel.app/jogar?pin=$PIN"
+QTD_JOGADORES=6
 PIDS=()
 
 echo "Iniciando $QTD_JOGADORES jogadores na sala $PIN ($URL)..."
@@ -24,7 +24,7 @@ for i in $(seq 1 $QTD_JOGADORES); do
 done
 
 echo ""
-echo "8 jogadores conectados em $URL!"
+echo "6 jogadores conectados em $URL!"
 read -p "Pressione [ENTER] aqui no terminal para fechar todos os navegadores e limpar os dados..."
 
 for pid in "${PIDS[@]}"; do

@@ -239,6 +239,7 @@ export function HostRoomClient({
   }
 
   async function handleShowLeaderboard() {
+    playSound("gong", 0.9); // Fim da pergunta: tempo esgotado ou encerrada antes
     setLoadingAction(true);
     await fetch(`/api/rooms/${pin}/state`, {
       method: "POST",

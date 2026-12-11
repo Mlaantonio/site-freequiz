@@ -1,6 +1,6 @@
 "use client";
 
-export type SoundName = "join" | "tick" | "correct" | "wrong" | "podium" | "fundoPergunta" | "win" | "select";
+export type SoundName = "join" | "tick" | "correct" | "wrong" | "podium" | "fundoPergunta" | "win" | "select" | "gong";
 
 const SOUND_FILES: Record<SoundName, string> = {
   join: "/sounds/join.mp3",
@@ -11,6 +11,7 @@ const SOUND_FILES: Record<SoundName, string> = {
   fundoPergunta: "/sounds/fundo-pergunta.mp3",
   win: "/sounds/win.mp3",
   select: "/sounds/select.mp3",
+  gong: "/sounds/gong.mp3",
 };
 
 const MUTE_KEY = "quiz-sound-muted";
