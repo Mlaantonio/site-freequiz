@@ -360,9 +360,7 @@ function JogadorContent() {
         {gameState === "QUESTION" && currentQuestion && (
           <div className="space-y-4">
             {/* O texto da pergunta aparece só na tela do apresentador */}
-            <p className="text-center text-sm font-semibold uppercase tracking-wide text-pine-400">
-              Leia a pergunta na tela principal
-            </p>
+            
             <div className="grid grid-cols-1 gap-3">
               {currentQuestion.options.map((opt, idx) => (
                 <button
