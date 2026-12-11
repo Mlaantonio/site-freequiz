@@ -1,4 +1,4 @@
-/** Avatares disponíveis em public/avatars/<id>.png */
+/** Avatares disponíveis em public/avatars/<id>.webp (384px, ~21 KB cada) */
 export const AVATARS = [
   "a", "b", "c", "d", "e", "f", "g", "h", "i",
   "j", "l", "m", "n", "o", "p", "q", "r",
@@ -13,5 +13,19 @@ export function isAvatarId(value: unknown): value is AvatarId {
 }
 
 export function avatarSrc(id: string | null | undefined): string {
-  return `/avatars/${isAvatarId(id) ? id : DEFAULT_AVATAR}.png`;
+  return `/avatars/${isAvatarId(id) ? id : DEFAULT_AVATAR}.webp`;
+}
+
+/**
+ * Baixa todos os avatares em segundo plano, para que a troca no seletor seja
+ * instantânea. Os arquivos são servidos sem otimização, então o cache do
+ * navegador é o mesmo usado pelo componente <Avatar>.
+ */
+export function preloadAvatars() {
+  if (typeof window === "undefined") return;
+  for (const id of AVATARS) {
+    const img = new window.Image();
+    img.decoding = "async";
+    img.src = avatarSrc(id);
+  }
 }

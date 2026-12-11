@@ -30,6 +30,8 @@ export function Avatar({
         alt={alt}
         fill
         sizes={sizes ?? (typeof size === "number" ? `${size}px` : "160px")}
+        // Os avatares já são WebP pequenos: servidos direto do CDN, sem esperar o otimizador
+        unoptimized
         priority={priority}
         className="object-cover"
       />

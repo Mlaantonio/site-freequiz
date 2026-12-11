@@ -6,28 +6,12 @@
  * (ou defina SEED_AUTHOR_EMAIL no .env)
  *
  * Em PERGUNTAS, a PRIMEIRA alternativa de cada pergunta é a correta.
- * Ao gravar no banco, as alternativas são embaralhadas, então a correta
- * cai em uma posição (cor) aleatória a cada pergunta.
+ * Ao gravar no banco, as alternativas são embaralhadas.
  */
-import { PrismaClient } from "@prisma/client";
-
-// Carrega o .env (Node 20.12+), sem depender de pacotes extras
-try {
-  process.loadEnvFile?.();
-} catch {
-  // sem .env: segue com as variáveis do ambiente
-}
-
-const prisma = new PrismaClient();
-
-const QUIZ_TITLE = "Natal Sarados";
-const QUIZ_DESCRIPTION =
-  "50 perguntas sobre filmes, músicas, tradições e a história do Natal. Quem será o Sarado?";
-const TIME_LIMIT = 20; // segundos por pergunta
-const POINTS = 1000; // pontuação máxima por pergunta
+import { runQuizSeed, type QuizQuestion } from "./seed-helpers";
 
 // [pergunta, alternativa correta, ...alternativas erradas]
-const PERGUNTAS: [string, string, string, string, string][] = [
+const PERGUNTAS: QuizQuestion[] = [
   // Filmes
   ['Em "Esqueceram de Mim" (1990), qual é o nome do menino deixado em casa?', "Kevin McCallister", "Kevin Mitchell", "Kevin Harrison", "Kevin Parker"],
   ['Em "Esqueceram de Mim", para qual cidade a família viaja?', "Paris", "Londres", "Roma", "Miami"],
@@ -87,76 +71,9 @@ const PERGUNTAS: [string, string, string, string, string][] = [
   ["Qual parente Maria visitou depois da anunciação?", "Isabel", "Ana", "Marta", "Sara"],
 ];
 
-/** Embaralha uma cópia do array (Fisher–Yates). */
-function shuffle<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-async function main() {
-  console.log(`Cadastrando o quiz "${QUIZ_TITLE}" com ${PERGUNTAS.length} perguntas...`);
-
-  // O autor do quiz deve ser uma conta já cadastrada no site
-  const authorEmail = process.env.SEED_AUTHOR_EMAIL;
-  if (!authorEmail) {
-    throw new Error("Defina SEED_AUTHOR_EMAIL com o e-mail do autor do quiz.");
-  }
-
-  const author = await prisma.user.findUnique({ where: { email: authorEmail } });
-  if (!author) {
-    throw new Error(`Nenhum usuário encontrado com o e-mail ${authorEmail}.`);
-  }
-
-  // Evita criar o mesmo quiz duas vezes
-  const existing = await prisma.quiz.findFirst({
-    where: { title: QUIZ_TITLE, authorId: author.id },
-    select: { id: true },
-  });
-  if (existing) {
-    throw new Error(
-      `O quiz "${QUIZ_TITLE}" já existe para ${authorEmail} (ID: ${existing.id}). ` +
-        "Apague-o pelo painel antes de rodar o seed de novo."
-    );
-  }
-
-  const quiz = await prisma.quiz.create({
-    data: {
-      title: QUIZ_TITLE,
-      description: QUIZ_DESCRIPTION,
-      isPublic: true,
-      authorId: author.id,
-      questions: {
-        create: PERGUNTAS.map(([text, correct, ...wrong], index) => ({
-          text,
-          order: index + 1,
-          timeLimit: TIME_LIMIT,
-          points: POINTS,
-          options: {
-            create: shuffle([
-              { text: correct, isCorrect: true },
-              ...wrong.map((w) => ({ text: w, isCorrect: false })),
-            ]).map((option, order) => ({ ...option, order })),
-          },
-        })),
-      },
-    },
-    include: { _count: { select: { questions: true } } },
-  });
-
-  console.log(
-    `Quiz criado com sucesso: "${quiz.title}" (ID: ${quiz.id}) com ${quiz._count.questions} perguntas.`
-  );
-}
-
-main()
-  .catch((e) => {
-    console.error("Erro ao rodar o seed do Natal Sarados:", e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+runQuizSeed({
+  title: "Natal Sarados",
+  description:
+    "50 perguntas sobre filmes, músicas, tradições e a história do Natal. Quem será o Sarado?",
+  questions: PERGUNTAS,
+});

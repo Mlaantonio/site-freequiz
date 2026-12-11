@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { pusherClient } from "@/lib/pusher-client";
 import { CheckCircle2, XCircle, Trophy, ChevronLeft, ChevronRight } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
-import { AVATARS } from "@/lib/avatars";
+import { AVATARS, preloadAvatars } from "@/lib/avatars";
 import { preloadSounds, playSound, unlockSounds } from "@/lib/sound";
 import { BrandLogo } from "@/components/BrandLogo";
 
@@ -70,9 +70,10 @@ function JogadorContent() {
   } | null>(null);
   const [myRank, setMyRank] = useState<{ position: number; score: number } | null>(null);
 
-  // Pré-carrega os sons do jogo
+  // Pré-carrega os sons do jogo e todos os avatares do seletor
   useEffect(() => {
     preloadSounds();
+    preloadAvatars();
   }, []);
 
   // Reconecta o jogador após recarregar a página
@@ -358,8 +359,9 @@ function JogadorContent() {
 
         {gameState === "QUESTION" && currentQuestion && (
           <div className="space-y-4">
-            <p className="text-center text-base font-bold text-pine-200">
-              {currentQuestion.text}
+            {/* O texto da pergunta aparece só na tela do apresentador */}
+            <p className="text-center text-sm font-semibold uppercase tracking-wide text-pine-400">
+              Leia a pergunta na tela principal
             </p>
             <div className="grid grid-cols-1 gap-3">
               {currentQuestion.options.map((opt, idx) => (
